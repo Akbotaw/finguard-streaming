@@ -17,10 +17,23 @@ def fraud_card_alert() -> DataFrame:
     transactions_with_watermark=transactions.withWatermark("transaction_timestamp", "5 minutes")
     fraud_watchlist_with_watermark=fraud_watchlist.withWatermark("effective_from", "5 minutes")
 
+    t = transactions_with_watermark
+    w = fraud_watchlist_with_watermark
+
+    # Event-time range: a transaction matches a watchlist entry if it happened
+    # up to 1 hour before the card was reported (recent suspicious activity)
+    # or up to 1 day after. Together with the watermarks this bounds the time
+    # range of possible matches, so Spark can evict old rows from join state.
+    join_condition = (
+        (t.card_number == w.entity_id)
+        & (t.transaction_timestamp >= w.effective_from - F.expr("INTERVAL 1 HOUR"))
+        & (t.transaction_timestamp <= w.effective_from + F.expr("INTERVAL 1 DAY"))
+    )
+
     fraud_detected=(
         transactions_with_watermark.join(
             fraud_watchlist_with_watermark,
-            transactions_with_watermark.card_number ==fraud_watchlist_with_watermark.entity_id,
+            join_condition,
             "inner"
         ).join(
             customers,

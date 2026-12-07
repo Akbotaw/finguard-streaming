@@ -3,7 +3,7 @@
 import pandas as pd
 import json
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 import os
 
 # Read the CSV file from the same folder
@@ -73,7 +73,12 @@ else:
         
         # Ensure entity_id is a string in the dictionary
         row_dict['entity_id'] = str(row_dict['entity_id'])
-        
+
+        # Stamp the entry with the current UTC time (same clock as the Kafka producer),
+        # so the event-time join in gold.fraud_card_alert matches live transactions.
+        # Format must match the parser in silver: dd-MM-yyyy HH:mm:ss
+        row_dict['effective_from'] = datetime.now(timezone.utc).strftime("%d-%m-%Y %H:%M:%S")
+
         # Print the entire row being written
         print(f"Entire row being written: {row_dict}")
         
