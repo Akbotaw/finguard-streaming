@@ -1,0 +1,2668 @@
+{
+  "datasets": [
+    {
+      "name": "transactions",
+      "displayName": "Transactions (Silver)",
+      "config": {
+        "version": "1.1",
+        "source": "finguard.silver.transactions",
+        "dimensions": [
+          {
+            "name": "Transaction Timestamp",
+            "expr": "transaction_timestamp"
+          },
+          {
+            "name": "Transaction Type",
+            "expr": "transaction_type"
+          },
+          {
+            "name": "Payment Channel",
+            "expr": "payment_channel"
+          },
+          {
+            "name": "Merchant Category",
+            "expr": "merchant_category"
+          },
+          {
+            "name": "Merchant Name",
+            "expr": "merchant_name"
+          },
+          {
+            "name": "Country",
+            "expr": "country"
+          },
+          {
+            "name": "City",
+            "expr": "city"
+          },
+          {
+            "name": "Is International",
+            "expr": "is_international"
+          },
+          {
+            "name": "Currency",
+            "expr": "currency"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Transaction Count",
+            "expr": "COUNT(transaction_id)"
+          },
+          {
+            "name": "Transaction Value",
+            "expr": "SUM(amount)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "Avg Transaction Value",
+            "expr": "AVG(amount)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "Max Transaction Value",
+            "expr": "MAX(amount)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "Avg Ingestion Lag (s)",
+            "expr": "AVG((CAST(kafka_ingestion_timestamp AS LONG) - CAST(kafka_timestamp AS LONG)) / 1000.0)"
+          },
+          {
+            "name": "International Share",
+            "expr": "AVG(CAST(is_international AS DOUBLE))",
+            "format": {
+              "type": "percentage",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 1.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "customers",
+      "displayName": "Customers (Silver)",
+      "config": {
+        "version": "1.1",
+        "source": "finguard.silver.customers",
+        "dimensions": [
+          {
+            "name": "Customer Segment",
+            "expr": "customer_segment"
+          },
+          {
+            "name": "Country",
+            "expr": "country"
+          },
+          {
+            "name": "City",
+            "expr": "city"
+          },
+          {
+            "name": "Card Type",
+            "expr": "card_type"
+          },
+          {
+            "name": "Gender",
+            "expr": "gender"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Customer Count",
+            "expr": "COUNT(customer_id)"
+          },
+          {
+            "name": "Avg Risk Score",
+            "expr": "AVG(risk_score)"
+          },
+          {
+            "name": "High Risk Customers",
+            "expr": "COUNT(customer_id) FILTER (WHERE risk_score >= 70)"
+          },
+          {
+            "name": "Avg Annual Income",
+            "expr": "AVG(annual_income)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "fraud_alerts",
+      "displayName": "Fraud Card Alerts (Gold)",
+      "config": {
+        "version": "1.1",
+        "source": "finguard.gold.fraud_card_alert",
+        "dimensions": [
+          {
+            "name": "Alert Timestamp",
+            "expr": "alert_timestamp"
+          },
+          {
+            "name": "Risk Level",
+            "expr": "risk_level"
+          },
+          {
+            "name": "Reason Code",
+            "expr": "reason_code"
+          },
+          {
+            "name": "Merchant Category",
+            "expr": "merchant_category"
+          },
+          {
+            "name": "Payment Channel",
+            "expr": "payment_channel"
+          },
+          {
+            "name": "Transaction Country",
+            "expr": "transaction_country"
+          },
+          {
+            "name": "Transaction City",
+            "expr": "transaction_city"
+          },
+          {
+            "name": "Watch Type",
+            "expr": "watch_type"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Alert Count",
+            "expr": "COUNT(alert_id)"
+          },
+          {
+            "name": "Alerted Amount",
+            "expr": "SUM(amount)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "Customers Alerted",
+            "expr": "COUNT(DISTINCT customer_id)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "high_value_alerts",
+      "displayName": "High-Value Alerts (Gold)",
+      "config": {
+        "version": "1.1",
+        "source": "finguard.gold.high_value_transactions_alert",
+        "dimensions": [
+          {
+            "name": "Alert Timestamp",
+            "expr": "alert_timestamp"
+          },
+          {
+            "name": "Merchant Category",
+            "expr": "merchant_category"
+          },
+          {
+            "name": "Payment Channel",
+            "expr": "payment_channel"
+          },
+          {
+            "name": "Country",
+            "expr": "country"
+          },
+          {
+            "name": "Transaction Type",
+            "expr": "transaction_type"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Alert Count",
+            "expr": "COUNT(alert_id)"
+          },
+          {
+            "name": "Alerted Amount",
+            "expr": "SUM(transaction_amount)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          },
+          {
+            "name": "Excess Over Limit",
+            "expr": "SUM(transaction_amount - transaction_limit)",
+            "format": {
+              "type": "currency",
+              "currencyCode": "INR",
+              "decimalPlaces": {
+                "type": "exact",
+                "places": 0.0
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "watchlist",
+      "displayName": "Fraud Watchlist (Silver)",
+      "config": {
+        "version": "1.1",
+        "source": "finguard.silver.fraud_watchlist",
+        "dimensions": [
+          {
+            "name": "Risk Level",
+            "expr": "risk_level"
+          },
+          {
+            "name": "Reason Code",
+            "expr": "reason_code"
+          },
+          {
+            "name": "Country",
+            "expr": "country"
+          },
+          {
+            "name": "Status",
+            "expr": "status"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Watchlist Entries",
+            "expr": "COUNT(watchlist_id)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "stream_rate",
+      "displayName": "Stream Rate (Sliding Window)",
+      "config": {
+        "version": "1.1",
+        "source": "finguard.gold.transaction_count_by_minute_sliding_window",
+        "dimensions": [
+          {
+            "name": "Window Start",
+            "expr": "window_start"
+          },
+          {
+            "name": "Window End",
+            "expr": "window_end"
+          }
+        ],
+        "measures": [
+          {
+            "name": "Window Transaction Count",
+            "expr": "SUM(transaction_count)"
+          },
+          {
+            "name": "Stream Windows",
+            "expr": "COUNT(window_start)"
+          }
+        ]
+      }
+    },
+    {
+      "name": "fraud_rate",
+      "displayName": "Fraud Alert Rate",
+      "queryLines": [
+        "SELECT\n",
+        "  (SELECT COUNT(*) FROM finguard.gold.fraud_card_alert) AS alert_count,\n",
+        "  (SELECT COUNT(*) FROM finguard.silver.transactions) AS txn_count,\n",
+        "  (SELECT COUNT(*) FROM finguard.gold.fraud_card_alert) / (SELECT COUNT(*) FROM finguard.silver.transactions) AS alert_rate"
+      ]
+    },
+    {
+      "name": "recent_fraud_alerts",
+      "displayName": "Recent Fraud Alerts",
+      "queryLines": [
+        "SELECT\n",
+        "  alert_timestamp AS alert_ts,\n",
+        "  customer_name,\n",
+        "  CONCAT('**** ', RIGHT(card_number, 4)) AS card_last4,\n",
+        "  amount,\n",
+        "  currency,\n",
+        "  merchant_name,\n",
+        "  merchant_category,\n",
+        "  payment_channel,\n",
+        "  transaction_city,\n",
+        "  transaction_country,\n",
+        "  risk_level,\n",
+        "  reason_code\n",
+        "FROM finguard.gold.fraud_card_alert\n",
+        "ORDER BY alert_timestamp DESC\n",
+        "LIMIT 50"
+      ]
+    },
+    {
+      "name": "recent_high_value_alerts",
+      "displayName": "Recent High-Value Alerts",
+      "queryLines": [
+        "SELECT\n",
+        "  alert_timestamp AS alert_ts,\n",
+        "  customer_name,\n",
+        "  transaction_amount,\n",
+        "  transaction_limit,\n",
+        "  currency,\n",
+        "  merchant_name,\n",
+        "  merchant_category,\n",
+        "  payment_channel,\n",
+        "  city,\n",
+        "  country\n",
+        "FROM finguard.gold.high_value_transactions_alert\n",
+        "ORDER BY alert_timestamp DESC\n",
+        "LIMIT 50"
+      ]
+    }
+  ],
+  "pages": [
+    {
+      "name": "overview",
+      "displayName": "Executive Overview",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_txn_count",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "total_txn",
+                      "expression": "MEASURE(`Transaction Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Total Transactions",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "total_txn",
+                  "displayName": "Total Transactions",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_txn_value",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "total_value",
+                      "expression": "MEASURE(`Transaction Value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Total Transaction Value",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "total_value",
+                  "displayName": "Total Transaction Value",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "INR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_txn_avg",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "avg_value",
+                      "expression": "MEASURE(`Avg Transaction Value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Avg Transaction Value",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "avg_value",
+                  "displayName": "Avg Transaction Value",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "INR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_customers",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "customers",
+                  "fields": [
+                    {
+                      "name": "cust_count",
+                      "expression": "MEASURE(`Customer Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Total Customers",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "cust_count",
+                  "displayName": "Total Customers",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_high_risk",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "customers",
+                  "fields": [
+                    {
+                      "name": "high_risk",
+                      "expression": "MEASURE(`High Risk Customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "High-Risk Customers",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "high_risk",
+                  "displayName": "High-Risk Customers (score 70+)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_alerts",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "alert_count",
+                      "expression": "MEASURE(`Alert Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Fraud Alerts",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "alert_count",
+                  "displayName": "Fraud Alerts",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "daily_trend",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "day",
+                      "expression": "DATE_TRUNC('DAY', `Transaction Timestamp`)"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "MEASURE(`Transaction Value`)"
+                    },
+                    {
+                      "name": "txns",
+                      "expression": "MEASURE(`Transaction Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Daily Transaction Value & Volume",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "day",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "primary": {
+                    "scale": {
+                      "type": "quantitative"
+                    },
+                    "fields": [
+                      {
+                        "fieldName": "value",
+                        "displayName": "Value (INR)"
+                      }
+                    ]
+                  },
+                  "secondary": {
+                    "scale": {
+                      "type": "quantitative"
+                    },
+                    "fields": [
+                      {
+                        "fieldName": "txns",
+                        "displayName": "Transactions"
+                      }
+                    ]
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 7,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "channel_pie",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "channel",
+                      "expression": "`Payment Channel`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "MEASURE(`Transaction Value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Transaction Value by Payment Channel",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "value",
+                  "displayName": "Value (INR)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "channel",
+                  "displayName": "Payment Channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 7,
+            "y": 3,
+            "width": 5,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "category_bar",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`Merchant Category`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "MEASURE(`Transaction Value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Transaction Value by Merchant Category",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "category",
+                  "displayName": "Merchant Category",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "value"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "value",
+                  "displayName": "Value (INR)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "segment_bar",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "customers",
+                  "fields": [
+                    {
+                      "name": "segment",
+                      "expression": "`Customer Segment`"
+                    },
+                    {
+                      "name": "custs",
+                      "expression": "MEASURE(`Customer Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Customers by Segment",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "segment",
+                  "displayName": "Customer Segment",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 6
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "custs"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "custs",
+                  "displayName": "Customers",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "intl_pie",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "intl",
+                      "expression": "`Is International`"
+                    },
+                    {
+                      "name": "txns",
+                      "expression": "MEASURE(`Transaction Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Domestic vs International",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "txns",
+                  "displayName": "Transactions",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "intl",
+                  "displayName": "International",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 9,
+            "y": 9,
+            "width": 3,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "city_bar",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "city",
+                      "expression": "`City`"
+                    },
+                    {
+                      "name": "value",
+                      "expression": "MEASURE(`Transaction Value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Top Cities by Transaction Value",
+                "showTitle": true
+              },
+              "encodings": {
+                "y": {
+                  "fieldName": "city",
+                  "displayName": "City",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "value"
+                      }
+                    }
+                  }
+                },
+                "x": {
+                  "fieldName": "value",
+                  "displayName": "Value (INR)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "avg_channel_bar",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "channel",
+                      "expression": "`Payment Channel`"
+                    },
+                    {
+                      "name": "avg_value",
+                      "expression": "MEASURE(`Avg Transaction Value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Avg Transaction Value by Channel",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "channel",
+                  "displayName": "Payment Channel",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                },
+                "y": {
+                  "fieldName": "avg_value",
+                  "displayName": "Avg Value (INR)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 15,
+            "width": 6,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "fraud_risk",
+      "displayName": "Fraud & Risk",
+      "layout": [
+        {
+          "widget": {
+            "name": "kpi_fa_count",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "alert_count",
+                      "expression": "MEASURE(`Alert Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Fraud Alerts",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "alert_count",
+                  "displayName": "Fraud Alerts",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_fa_rate",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "fraud_rate",
+                  "fields": [
+                    {
+                      "name": "alert_rate",
+                      "expression": "SUM(`alert_rate`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Fraud Alert Rate",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "alert_rate",
+                  "displayName": "Fraud Alert Rate",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 2,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_fa_amount",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "alerted_amount",
+                      "expression": "MEASURE(`Alerted Amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Alerted Amount",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "alerted_amount",
+                  "displayName": "Alerted Amount",
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "INR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_fa_customers",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "custs_alerted",
+                      "expression": "MEASURE(`Customers Alerted`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Customers Under Alert",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "custs_alerted",
+                  "displayName": "Customers Alerted",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_hv_count",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "high_value_alerts",
+                  "fields": [
+                    {
+                      "name": "hv_count",
+                      "expression": "MEASURE(`Alert Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "High-Value Breaches",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "hv_count",
+                  "displayName": "High-Value Breaches",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_wl",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "watchlist",
+                  "fields": [
+                    {
+                      "name": "wl_entries",
+                      "expression": "MEASURE(`Watchlist Entries`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Active Watchlist Entries",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "wl_entries",
+                  "displayName": "Watchlist Entries",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 10,
+            "y": 0,
+            "width": 2,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "fa_risk_bar",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "risk",
+                      "expression": "`Risk Level`"
+                    },
+                    {
+                      "name": "alerts",
+                      "expression": "MEASURE(`Alert Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Fraud Alerts by Risk Level",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "risk",
+                  "displayName": "Risk Level",
+                  "scale": {
+                    "type": "categorical",
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "alerts"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "alerts",
+                  "displayName": "Alerts",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 3,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "fa_reason_bar",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "reason",
+                      "expression": "`Reason Code`"
+                    },
+                    {
+                      "name": "alerts",
+                      "expression": "MEASURE(`Alert Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Fraud Alerts by Reason",
+                "showTitle": true
+              },
+              "encodings": {
+                "y": {
+                  "fieldName": "reason",
+                  "displayName": "Reason",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "alerts"
+                      }
+                    }
+                  }
+                },
+                "x": {
+                  "fieldName": "alerts",
+                  "displayName": "Alerts",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 3,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "wl_risk_pie",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "watchlist",
+                  "fields": [
+                    {
+                      "name": "risk",
+                      "expression": "`Risk Level`"
+                    },
+                    {
+                      "name": "entries",
+                      "expression": "MEASURE(`Watchlist Entries`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "pie",
+              "frame": {
+                "title": "Watchlist Entries by Risk Level",
+                "showTitle": true
+              },
+              "encodings": {
+                "angle": {
+                  "fieldName": "entries",
+                  "displayName": "Entries",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                },
+                "color": {
+                  "fieldName": "risk",
+                  "displayName": "Risk Level",
+                  "scale": {
+                    "type": "categorical"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 3,
+            "width": 4,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "fa_trend",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "day",
+                      "expression": "DATE_TRUNC('DAY', `Alert Timestamp`)"
+                    },
+                    {
+                      "name": "alerts",
+                      "expression": "MEASURE(`Alert Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Fraud Alerts per Day",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "day",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "alerts",
+                  "displayName": "Alerts",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "fa_amount_cat",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "category",
+                      "expression": "`Merchant Category`"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "MEASURE(`Alerted Amount`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Alerted Amount by Merchant Category",
+                "showTitle": true
+              },
+              "encodings": {
+                "y": {
+                  "fieldName": "category",
+                  "displayName": "Merchant Category",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 10
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "amount"
+                      }
+                    }
+                  }
+                },
+                "x": {
+                  "fieldName": "amount",
+                  "displayName": "Alerted Amount (INR)",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 9,
+            "width": 6,
+            "height": 6
+          }
+        },
+        {
+          "widget": {
+            "name": "highrisk_segment",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "customers",
+                  "fields": [
+                    {
+                      "name": "segment",
+                      "expression": "`Customer Segment`"
+                    },
+                    {
+                      "name": "high_risk",
+                      "expression": "MEASURE(`High Risk Customers`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "High-Risk Customers by Segment (score 70+)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "segment",
+                  "displayName": "Customer Segment",
+                  "scale": {
+                    "type": "categorical",
+                    "categorySize": {
+                      "type": "number-of-categories",
+                      "number": 6
+                    },
+                    "sort": {
+                      "by": "measure-reversed",
+                      "measure": {
+                        "fieldName": "high_risk"
+                      }
+                    }
+                  }
+                },
+                "y": {
+                  "fieldName": "high_risk",
+                  "displayName": "High-Risk Customers",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 15,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "recent_fraud_table",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "recent_fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "alert_ts",
+                      "expression": "`alert_ts`"
+                    },
+                    {
+                      "name": "customer_name",
+                      "expression": "`customer_name`"
+                    },
+                    {
+                      "name": "card_last4",
+                      "expression": "`card_last4`"
+                    },
+                    {
+                      "name": "amount",
+                      "expression": "`amount`"
+                    },
+                    {
+                      "name": "merchant_category",
+                      "expression": "`merchant_category`"
+                    },
+                    {
+                      "name": "risk_level",
+                      "expression": "`risk_level`"
+                    },
+                    {
+                      "name": "reason_code",
+                      "expression": "`reason_code`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "Recent Fraud Alerts",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "alert_ts",
+                    "displayName": "Alert Time"
+                  },
+                  {
+                    "fieldName": "customer_name",
+                    "displayName": "Customer"
+                  },
+                  {
+                    "fieldName": "card_last4",
+                    "displayName": "Card"
+                  },
+                  {
+                    "fieldName": "amount",
+                    "displayName": "Amount (INR)",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "INR",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "merchant_category",
+                    "displayName": "Merchant Category"
+                  },
+                  {
+                    "fieldName": "risk_level",
+                    "displayName": "Risk"
+                  },
+                  {
+                    "fieldName": "reason_code",
+                    "displayName": "Reason"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main"
+              },
+              "displayRowNumbers": false,
+              "rowsPerPage": 10
+            }
+          },
+          "position": {
+            "x": 6,
+            "y": 15,
+            "width": 6,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "recent_hv_table",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "recent_high_value_alerts",
+                  "fields": [
+                    {
+                      "name": "alert_ts",
+                      "expression": "`alert_ts`"
+                    },
+                    {
+                      "name": "customer_name",
+                      "expression": "`customer_name`"
+                    },
+                    {
+                      "name": "transaction_amount",
+                      "expression": "`transaction_amount`"
+                    },
+                    {
+                      "name": "transaction_limit",
+                      "expression": "`transaction_limit`"
+                    },
+                    {
+                      "name": "currency",
+                      "expression": "`currency`"
+                    },
+                    {
+                      "name": "merchant_name",
+                      "expression": "`merchant_name`"
+                    },
+                    {
+                      "name": "merchant_category",
+                      "expression": "`merchant_category`"
+                    },
+                    {
+                      "name": "payment_channel",
+                      "expression": "`payment_channel`"
+                    },
+                    {
+                      "name": "city",
+                      "expression": "`city`"
+                    },
+                    {
+                      "name": "country",
+                      "expression": "`country`"
+                    }
+                  ],
+                  "disaggregated": true
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "table",
+              "frame": {
+                "title": "Recent High-Value Alerts (Above Customer Limit)",
+                "showTitle": true
+              },
+              "encodings": {
+                "columns": [
+                  {
+                    "fieldName": "alert_ts",
+                    "displayName": "Alert Time"
+                  },
+                  {
+                    "fieldName": "customer_name",
+                    "displayName": "Customer"
+                  },
+                  {
+                    "fieldName": "transaction_amount",
+                    "displayName": "Amount",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "INR",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "transaction_limit",
+                    "displayName": "Customer Limit",
+                    "format": {
+                      "type": "number-currency",
+                      "currencyCode": "INR",
+                      "abbreviation": "none",
+                      "decimalPlaces": {
+                        "type": "max",
+                        "places": 0
+                      }
+                    }
+                  },
+                  {
+                    "fieldName": "currency",
+                    "displayName": "Currency"
+                  },
+                  {
+                    "fieldName": "merchant_name",
+                    "displayName": "Merchant"
+                  },
+                  {
+                    "fieldName": "merchant_category",
+                    "displayName": "Category"
+                  },
+                  {
+                    "fieldName": "payment_channel",
+                    "displayName": "Channel"
+                  },
+                  {
+                    "fieldName": "city",
+                    "displayName": "City"
+                  },
+                  {
+                    "fieldName": "country",
+                    "displayName": "Country"
+                  }
+                ]
+              },
+              "data": {
+                "queryName": "main"
+              },
+              "displayRowNumbers": false,
+              "rowsPerPage": 10
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 23,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "realtime",
+      "displayName": "Real-Time Stream",
+      "layout": [
+        {
+          "widget": {
+            "name": "stream_line",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "stream_rate",
+                  "fields": [
+                    {
+                      "name": "window",
+                      "expression": "`Window Start`"
+                    },
+                    {
+                      "name": "txns",
+                      "expression": "MEASURE(`Window Transaction Count`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "line",
+              "frame": {
+                "title": "Transactions per Minute (5-min Sliding Window)",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "window",
+                  "displayName": "Window Start",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "txns",
+                  "displayName": "Transactions",
+                  "scale": {
+                    "type": "quantitative"
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 12,
+            "height": 8
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_lag",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "lag",
+                      "expression": "MEASURE(`Avg Ingestion Lag (s)`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Avg Ingestion Lag (s)",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "lag",
+                  "displayName": "Avg Ingestion Lag (s)",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "none",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 8,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_intl",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "intl_share",
+                      "expression": "MEASURE(`International Share`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "International Transactions",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "intl_share",
+                  "displayName": "International Share",
+                  "format": {
+                    "type": "number-percent",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 4,
+            "y": 8,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "kpi_windows",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "stream_rate",
+                  "fields": [
+                    {
+                      "name": "windows",
+                      "expression": "MEASURE(`Stream Windows`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "counter",
+              "frame": {
+                "title": "Stream Windows Captured",
+                "showTitle": true
+              },
+              "encodings": {
+                "value": {
+                  "fieldName": "windows",
+                  "displayName": "Stream Windows",
+                  "format": {
+                    "type": "number-plain",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 8,
+            "y": 8,
+            "width": 4,
+            "height": 3
+          }
+        },
+        {
+          "widget": {
+            "name": "largest_day_bar",
+            "queries": [
+              {
+                "name": "main",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "day",
+                      "expression": "DATE_TRUNC('DAY', `Transaction Timestamp`)"
+                    },
+                    {
+                      "name": "max_amt",
+                      "expression": "MEASURE(`Max Transaction Value`)"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 3,
+              "widgetType": "bar",
+              "frame": {
+                "title": "Largest Transaction per Day",
+                "showTitle": true
+              },
+              "encodings": {
+                "x": {
+                  "fieldName": "day",
+                  "displayName": "Day",
+                  "scale": {
+                    "type": "temporal"
+                  }
+                },
+                "y": {
+                  "fieldName": "max_amt",
+                  "displayName": "Largest Transaction (INR)",
+                  "scale": {
+                    "type": "quantitative"
+                  },
+                  "format": {
+                    "type": "number-currency",
+                    "currencyCode": "INR",
+                    "abbreviation": "compact",
+                    "decimalPlaces": {
+                      "type": "max",
+                      "places": 1
+                    }
+                  }
+                }
+              },
+              "data": {
+                "queryName": "main"
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 11,
+            "width": 12,
+            "height": 6
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_CANVAS",
+      "layoutVersion": "GRID_V1"
+    },
+    {
+      "name": "global_filters",
+      "displayName": "Global Filters",
+      "layout": [
+        {
+          "widget": {
+            "name": "txn_date_filter",
+            "queries": [
+              {
+                "name": "date_q_txn",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "Transaction Timestamp",
+                      "expression": "`Transaction Timestamp`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "date_q_fraud",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "Alert Timestamp",
+                      "expression": "`Alert Timestamp`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "date_q_hv",
+                "query": {
+                  "datasetName": "high_value_alerts",
+                  "fields": [
+                    {
+                      "name": "Alert Timestamp",
+                      "expression": "`Alert Timestamp`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "date_q_stream",
+                "query": {
+                  "datasetName": "stream_rate",
+                  "fields": [
+                    {
+                      "name": "Window Start",
+                      "expression": "`Window Start`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "date_q_rf",
+                "query": {
+                  "datasetName": "recent_fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "alert_ts",
+                      "expression": "`alert_ts`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "date_q_rhv",
+                "query": {
+                  "datasetName": "recent_high_value_alerts",
+                  "fields": [
+                    {
+                      "name": "alert_ts",
+                      "expression": "`alert_ts`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-date-range-picker",
+              "frame": {
+                "title": "Date Range",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "Transaction Timestamp",
+                    "queryName": "date_q_txn"
+                  },
+                  {
+                    "fieldName": "Alert Timestamp",
+                    "queryName": "date_q_fraud"
+                  },
+                  {
+                    "fieldName": "Alert Timestamp",
+                    "queryName": "date_q_hv"
+                  },
+                  {
+                    "fieldName": "Window Start",
+                    "queryName": "date_q_stream"
+                  },
+                  {
+                    "fieldName": "alert_ts",
+                    "queryName": "date_q_rf"
+                  },
+                  {
+                    "fieldName": "alert_ts",
+                    "queryName": "date_q_rhv"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 0,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        },
+        {
+          "widget": {
+            "name": "channel_filter",
+            "queries": [
+              {
+                "name": "channel_q_txn",
+                "query": {
+                  "datasetName": "transactions",
+                  "fields": [
+                    {
+                      "name": "Payment Channel",
+                      "expression": "`Payment Channel`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "channel_q_fraud",
+                "query": {
+                  "datasetName": "fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "Payment Channel",
+                      "expression": "`Payment Channel`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "channel_q_hv",
+                "query": {
+                  "datasetName": "high_value_alerts",
+                  "fields": [
+                    {
+                      "name": "Payment Channel",
+                      "expression": "`Payment Channel`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "channel_q_rf",
+                "query": {
+                  "datasetName": "recent_fraud_alerts",
+                  "fields": [
+                    {
+                      "name": "payment_channel",
+                      "expression": "`payment_channel`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              },
+              {
+                "name": "channel_q_rhv",
+                "query": {
+                  "datasetName": "recent_high_value_alerts",
+                  "fields": [
+                    {
+                      "name": "payment_channel",
+                      "expression": "`payment_channel`"
+                    }
+                  ],
+                  "disaggregated": false
+                }
+              }
+            ],
+            "spec": {
+              "version": 2,
+              "widgetType": "filter-multi-select",
+              "frame": {
+                "title": "Payment Channel",
+                "showTitle": true
+              },
+              "encodings": {
+                "fields": [
+                  {
+                    "fieldName": "Payment Channel",
+                    "queryName": "channel_q_txn"
+                  },
+                  {
+                    "fieldName": "Payment Channel",
+                    "queryName": "channel_q_fraud"
+                  },
+                  {
+                    "fieldName": "Payment Channel",
+                    "queryName": "channel_q_hv"
+                  },
+                  {
+                    "fieldName": "payment_channel",
+                    "queryName": "channel_q_rf"
+                  },
+                  {
+                    "fieldName": "payment_channel",
+                    "queryName": "channel_q_rhv"
+                  }
+                ]
+              }
+            }
+          },
+          "position": {
+            "x": 3,
+            "y": 0,
+            "width": 3,
+            "height": 2
+          }
+        }
+      ],
+      "pageType": "PAGE_TYPE_GLOBAL_FILTERS",
+      "layoutVersion": "GRID_V1"
+    }
+  ],
+  "uiSettings": {
+    "theme": {
+      "canvasBackgroundColor": {
+        "light": "#F6F8FA",
+        "dark": "#1B1F24"
+      },
+      "widgetBackgroundColor": {
+        "light": "#FFFFFF",
+        "dark": "#22272E"
+      },
+      "widgetBorderColor": {
+        "light": "#E0E4E8",
+        "dark": "#30363D"
+      },
+      "selectionColor": {
+        "light": "#2272B4",
+        "dark": "#4DA3E8"
+      },
+      "visualizationColors": [
+        "#2272B4",
+        "#E07B39",
+        "#3A9D5D",
+        "#C0392B",
+        "#8E6BBF",
+        "#D4A843",
+        "#4DA3E8",
+        "#70AD47"
+      ],
+      "widgetCornerRadius": 8,
+      "fontSettings": {
+        "base": {
+          "fontFamily": "Inter",
+          "fontColor": {
+            "light": "#1F2328",
+            "dark": "#E6EDF3"
+          }
+        }
+      }
+    }
+  }
+}
