@@ -1,0 +1,51 @@
+# Self-hosted Kafka Connect + Debezium.
+# Reads CDC changes from Neon PostgreSQL and writes them to Confluent Cloud Kafka.
+# Secrets come from debezium/.env (see .env.example). Never commit .env.
+
+services:
+  connect:
+    image: quay.io/debezium/connect:3.0
+    container_name: finguard-debezium
+    ports:
+      - "8083:8083"            # Kafka Connect REST API
+    environment:
+      # --- Kafka Connect worker (Confluent Cloud) ---
+      BOOTSTRAP_SERVERS: ${KAFKA_BOOTSTRAP_SERVERS}
+      GROUP_ID: finguard-connect
+      CONFIG_STORAGE_TOPIC: finguard_connect_configs
+      OFFSET_STORAGE_TOPIC: finguard_connect_offsets
+      STATUS_STORAGE_TOPIC: finguard_connect_statuses
+      # Confluent Cloud requires replication factor 3
+      CONNECT_CONFIG_STORAGE_REPLICATION_FACTOR: 3
+      CONNECT_OFFSET_STORAGE_REPLICATION_FACTOR: 3
+      CONNECT_STATUS_STORAGE_REPLICATION_FACTOR: 3
+      CONNECT_OFFSET_STORAGE_PARTITIONS: 1
+      CONNECT_STATUS_STORAGE_PARTITIONS: 1
+
+      # Plain JSON without the embedded schema (same as the producer's messages)
+      KEY_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      VALUE_CONVERTER: org.apache.kafka.connect.json.JsonConverter
+      CONNECT_KEY_CONVERTER_SCHEMAS_ENABLE: "false"
+      CONNECT_VALUE_CONVERTER_SCHEMAS_ENABLE: "false"
+
+      # SASL_SSL auth to Confluent Cloud: worker, producer and consumer
+      CONNECT_SECURITY_PROTOCOL: SASL_SSL
+      CONNECT_SASL_MECHANISM: PLAIN
+      CONNECT_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="${KAFKA_API_KEY}" password="${KAFKA_API_SECRET}";'
+      CONNECT_PRODUCER_SECURITY_PROTOCOL: SASL_SSL
+      CONNECT_PRODUCER_SASL_MECHANISM: PLAIN
+      CONNECT_PRODUCER_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="${KAFKA_API_KEY}" password="${KAFKA_API_SECRET}";'
+      CONNECT_CONSUMER_SECURITY_PROTOCOL: SASL_SSL
+      CONNECT_CONSUMER_SASL_MECHANISM: PLAIN
+      CONNECT_CONSUMER_SASL_JAAS_CONFIG: 'org.apache.kafka.common.security.plain.PlainLoginModule required username="${KAFKA_API_KEY}" password="${KAFKA_API_SECRET}";'
+
+      # Lets connector configs reference env vars as ${env:NAME},
+      # so register-connector.json contains no secrets.
+      CONNECT_CONFIG_PROVIDERS: env
+      CONNECT_CONFIG_PROVIDERS_ENV_CLASS: org.apache.kafka.common.config.provider.EnvVarConfigProvider
+
+      # --- Neon PostgreSQL (read by the connector via ${env:...}) ---
+      PG_HOST: ${PG_HOST}
+      PG_DATABASE: ${PG_DATABASE}
+      PG_USER: ${PG_USER}
+      PG_PASSWORD: ${PG_PASSWORD}

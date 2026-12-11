@@ -1,0 +1,30 @@
+{
+  "name": "finguard-customers-cdc",
+  "config": {
+    "connector.class": "io.debezium.connector.postgresql.PostgresConnector",
+    "tasks.max": "1",
+
+    "database.hostname": "${env:PG_HOST}",
+    "database.port": "5432",
+    "database.dbname": "${env:PG_DATABASE}",
+    "database.user": "${env:PG_USER}",
+    "database.password": "${env:PG_PASSWORD}",
+    "database.sslmode": "require",
+
+    "plugin.name": "pgoutput",
+    "slot.name": "finguard_slot",
+    "publication.name": "finguard_pub",
+    "publication.autocreate.mode": "disabled",
+    "table.include.list": "public.customers",
+
+    "topic.prefix": "finguard",
+    "snapshot.mode": "initial",
+    "decimal.handling.mode": "double",
+    "tombstones.on.delete": "true",
+    "heartbeat.interval.ms": "60000",
+
+    "topic.creation.default.replication.factor": "3",
+    "topic.creation.default.partitions": "1",
+    "topic.creation.default.cleanup.policy": "compact"
+  }
+}
